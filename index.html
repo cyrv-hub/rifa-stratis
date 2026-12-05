@@ -94,9 +94,6 @@ small{display:block;margin-top:22px;color:var(--gris);font-size:12.5px;line-heig
   location.search.replace(/^\?/, '').split('&').forEach(function (p) {
     var i = p.indexOf('='); if (i > 0) qs[decodeURIComponent(p.slice(0, i))] = decodeURIComponent(p.slice(i + 1).replace(/\+/g, ' '));
   });
-  var enCurso = null;                                  // F5 con el formulario ya abierto en esta pestaña
-  try { enCurso = sessionStorage.getItem('rifa.codigo'); } catch (e) {}
-  if (enCurso) { general(); return; }
   if (/^\d+$/.test(qs.rifa || '') && /^[A-Za-z0-9]{4,20}$/.test(qs.c || '')) {
     $('elige').hidden = false; $('privacidad').hidden = true;
     // La llave de este celular viaja a registro.aspx (?d=) para que el mismo celular se reconozca en los dos caminos
@@ -129,19 +126,8 @@ small{display:block;margin-top:22px;color:var(--gris);font-size:12.5px;line-heig
   function leer(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function guardar(k, v) { try { localStorage.setItem(k, v); return leer(k) === v; } catch (e) { return false; } }
 
-  // Forms va dentro de esta página (no se abre aparte): Forms le quita el código a su propia dirección al cargar, así
-  // que un F5 en Forms lo dejaba en blanco. Aquí un F5 recarga esta página, que vuelve a escribir el mismo código.
-  function abrir(cod) {
-    try { sessionStorage.setItem('rifa.codigo', cod); } catch (e) {}
-    var f = $('forms');
-    f.src = FORMS + '&embed=true&' + PREGUNTA + '=' + encodeURIComponent(cod);
-    f.hidden = false;
-    document.querySelector('main').hidden = true;
-  }
-  // Mismo celular y misma pestaña (F5, o volvió a elegir "No tengo"): el mismo código, sin contar otra visita
-  var previo = null;
-  try { previo = sessionStorage.getItem('rifa.codigo'); } catch (e) {}
-  if (/^[A-Z0-9]{10}-[0-9A-F]{8}-\d+P?-[A-Z0-9]{3}$/.test(previo || '')) { abrir(previo); return; }
+  // Forms se abre directo (no dentro de esta página): embebido se quedaba en la pantalla de carga de Forms (4-dic).
+  function abrir(cod) { location.href = FORMS + '&' + PREGUNTA + '=' + encodeURIComponent(cod); }
 
   // 1) Llave del celular: aleatoria, se queda en el navegador. Si no se puede guardar (modo privado), lo marca con "P".
   var llave = leer('rifa.llave');
